@@ -1,1 +1,364 @@
-Habit tracker
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discipline | Habit Tracker</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  background: #0b0d12;
+  color: #f4f4f5;
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  padding: 24px;
+}
+main { max-width: 850px; margin: auto; }
+h1 { font-size: 36px; letter-spacing: 4px; margin-bottom: 5px; }
+h2 { font-size: 18px; }
+.muted { color: #9295a5; }
+.card {
+  background: #151820;
+  border: 1px solid #292d38;
+  border-radius: 16px;
+  padding: 20px;
+  margin: 16px 0;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.stat { text-align: center; }
+.number { font-size: 30px; font-weight: bold; color: #4ade80; }
+.bar {
+  height: 10px;
+  background: #292d38;
+  border-radius: 10px;
+  overflow: hidden;
+}
+#progress {
+  height: 100%;
+  background: #4ade80;
+  transition: width .3s;
+}
+.habit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid #292d38;
+}
+.habit label { flex: 1; cursor: pointer; }
+input[type=checkbox] {
+  width: 22px;
+  height: 22px;
+  accent-color: #4ade80;
+}
+input, button {
+  font: inherit;
+  border-radius: 8px;
+  padding: 12px;
+}
+input[type=text] {
+  background: #0b0d12;
+  color: white;
+  border: 1px solid #333;
+  flex: 1;
+  min-width: 0;
+}
+button {
+  background: #4ade80;
+  color: #07120a;
+  border: 0;
+  font-weight: bold;
+  cursor: pointer;
+}
+.remove {
+  background: transparent;
+  color: #f87171;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.day {
+  text-align: center;
+  background: #222630;
+  border-radius: 7px;
+  padding: 12px 0;
+}
+.complete { background: #166534; }
+.partial { background: #365314; }
+.today { outline: 2px solid #4ade80; }
+footer { text-align: center; padding: 20px; }
+@media(max-width: 480px) {
+  body { padding: 12px; }
+  .number { font-size: 23px; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>DISCIPLINE.</h1>
+<p class="muted">Become the person you promised yourself you would be.</p>
+<p id="date"></p>
+
+<div class="card stats">
+  <div class="stat">
+    <div class="number" id="score">0%</div>
+    <small>Today</small>
+  </div>
+  <div class="stat">
+    <div class="number" id="streak">0</div>
+    <small>Day streak</small>
+  </div>
+  <div class="stat">
+    <div class="number" id="total">0</div>
+    <small>Completed</small>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Daily progress</h2>
+  <div class="bar"><div id="progress"></div></div>
+  <p class="muted" id="summary"></p>
+</div>
+
+<div class="card">
+  <h2>Daily non-negotiables</h2>
+  <div id="habits"></div>
+  <form class="row" id="addForm">
+    <input type="text" id="newHabit"
+      placeholder="Add a new habit..." required maxlength="100">
+    <button type="submit">+ Add</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="row" style="justify-content:space-between">
+    <button id="prev">‹</button>
+    <h2 id="month"></h2>
+    <button id="next">›</button>
+  </div>
+  <div class="calendar" id="calendar"></div>
+  <p class="muted">Green = all habits completed.</p>
+</div>
+
+<footer class="muted">
+  Discipline over motivation.
+</footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function dateKey(d = new Date()) {
+  return d.getFullYear() + "-" +
+    String(d.getMonth()+1).padStart(2,"0") + "-" +
+    String(d.getDate()).padStart(2,"0");
+}
+
+const defaults = [
+  "Pray and read scripture",
+  "Exercise",
+  "Eat healthy",
+  "Avoid unwanted habits",
+  "Follow my trading rules",
+  "Journal and reflect",
+  "Get enough sleep"
+];
+
+let data;
+try {
+  data = JSON.parse(localStorage.getItem("discipline-v1"));
+} catch {}
+
+if (!data || !Array.isArray(data.habits) || !data.days) {
+  data = {
+    habits: defaults.map((name,i) => ({
+      id: "habit-"+i, name
+    })),
+    days: {}
+  };
+}
+
+let month = new Date();
+month.setDate(1);
+
+function save() {
+  localStorage.setItem("discipline-v1", JSON.stringify(data));
+}
+
+function todayRecord() {
+  const key = dateKey();
+  if (!data.days[key]) {
+    data.days[key] = { done: [], target: data.habits.length };
+  }
+  return data.days[key];
+}
+
+function perfect(record) {
+  return record && record.target > 0 &&
+    record.done.length >= record.target;
+}
+
+function render() {
+  const record = todayRecord();
+  record.target = data.habits.length;
+  record.done = record.done.filter(id =>
+    data.habits.some(h => h.id === id)
+  );
+
+  $("date").textContent = new Date().toLocaleDateString(
+    undefined, { weekday:"long", day:"numeric",
+      month:"long", year:"numeric" }
+  );
+
+  $("habits").replaceChildren();
+
+  data.habits.forEach(h => {
+    const row = document.createElement("div");
+    row.className = "habit";
+
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.id = h.id;
+    check.checked = record.done.includes(h.id);
+    check.onchange = () => {
+      if (check.checked) record.done.push(h.id);
+      else record.done = record.done.filter(id => id !== h.id);
+      render();
+    };
+
+    const label = document.createElement("label");
+    label.htmlFor = h.id;
+    label.textContent = h.name;
+
+    const remove = document.createElement("button");
+    remove.className = "remove";
+    remove.textContent = "×";
+    remove.setAttribute("aria-label","Remove "+h.name);
+    remove.onclick = () => {
+      if (confirm("Remove this habit?")) {
+        data.habits = data.habits.filter(x => x.id !== h.id);
+        render();
+      }
+    };
+
+    row.append(check,label,remove);
+    $("habits").append(row);
+  });
+
+  const count = record.done.length;
+  const target = data.habits.length;
+  const percent = target ? Math.round(count/target*100) : 0;
+
+  $("score").textContent = percent+"%";
+  $("progress").style.width = percent+"%";
+  $("summary").textContent = count+" of "+target+" habits completed";
+
+  $("total").textContent = Object.values(data.days)
+    .reduce((sum,d) => sum+d.done.length,0);
+
+  let streak = 0;
+  const cursor = new Date();
+  if (!perfect(data.days[dateKey(cursor)])) {
+    cursor.setDate(cursor.getDate()-1);
+  }
+  while (perfect(data.days[dateKey(cursor)])) {
+    streak++;
+    cursor.setDate(cursor.getDate()-1);
+  }
+  $("streak").textContent = streak;
+
+  renderCalendar();
+  save();
+}
+
+function renderCalendar() {
+  $("month").textContent = month.toLocaleDateString(
+    undefined,{month:"long",year:"numeric"}
+  );
+
+  const grid = $("calendar");
+  grid.replaceChildren();
+
+  ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].forEach(name => {
+    const el = document.createElement("small");
+    el.textContent = name;
+    el.style.textAlign = "center";
+    grid.append(el);
+  });
+
+  const offset = (month.getDay()+6)%7;
+  for(let i=0;i<offset;i++) {
+    grid.append(document.createElement("div"));
+  }
+
+  const days = new Date(
+    month.getFullYear(),month.getMonth()+1,0
+  ).getDate();
+
+  for(let i=1;i<=days;i++) {
+    const d = new Date(month.getFullYear(),month.getMonth(),i);
+    const key = dateKey(d);
+    const record = data.days[key];
+    const cell = document.createElement("div");
+    cell.className = "day";
+    cell.textContent = i;
+
+    if(perfect(record)) cell.classList.add("complete");
+    else if(record?.done.length) cell.classList.add("partial");
+
+    if(key === dateKey()) cell.classList.add("today");
+
+    cell.title = record ?
+      record.done.length+" / "+record.target+" completed" :
+      "No activity";
+
+    grid.append(cell);
+  }
+}
+
+$("addForm").onsubmit = e => {
+  e.preventDefault();
+  const name = $("newHabit").value.trim();
+  if(!name) return;
+  data.habits.push({
+    id: "habit-"+Date.now()+"-"+Math.random().toString(36).slice(2),
+    name
+  });
+  $("newHabit").value = "";
+  render();
+};
+
+$("prev").onclick = () => {
+  month.setMonth(month.getMonth()-1);
+  renderCalendar();
+};
+
+$("next").onclick = () => {
+  month.setMonth(month.getMonth()+1);
+  renderCalendar();
+};
+
+render();
+
+let activeDate = dateKey();
+setInterval(() => {
+  if(dateKey() !== activeDate) {
+    activeDate = dateKey();
+    render();
+  }
+}, 15000);
+</script>
+</body>
+</html>
