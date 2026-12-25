@@ -1,364 +1,63 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Discipline | Habit Tracker</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Grand Line • Troy's daily log</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  background: #0b0d12;
-  color: #f4f4f5;
-  font-family: system-ui, sans-serif;
-  margin: 0;
-  padding: 24px;
-}
-main { max-width: 850px; margin: auto; }
-h1 { font-size: 36px; letter-spacing: 4px; margin-bottom: 5px; }
-h2 { font-size: 18px; }
-.muted { color: #9295a5; }
-.card {
-  background: #151820;
-  border: 1px solid #292d38;
-  border-radius: 16px;
-  padding: 20px;
-  margin: 16px 0;
-}
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-.stat { text-align: center; }
-.number { font-size: 30px; font-weight: bold; color: #4ade80; }
-.bar {
-  height: 10px;
-  background: #292d38;
-  border-radius: 10px;
-  overflow: hidden;
-}
-#progress {
-  height: 100%;
-  background: #4ade80;
-  transition: width .3s;
-}
-.habit {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 15px 0;
-  border-bottom: 1px solid #292d38;
-}
-.habit label { flex: 1; cursor: pointer; }
-input[type=checkbox] {
-  width: 22px;
-  height: 22px;
-  accent-color: #4ade80;
-}
-input, button {
-  font: inherit;
-  border-radius: 8px;
-  padding: 12px;
-}
-input[type=text] {
-  background: #0b0d12;
-  color: white;
-  border: 1px solid #333;
-  flex: 1;
-  min-width: 0;
-}
-button {
-  background: #4ade80;
-  color: #07120a;
-  border: 0;
-  font-weight: bold;
-  cursor: pointer;
-}
-.remove {
-  background: transparent;
-  color: #f87171;
-}
-.row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.calendar {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
-}
-.day {
-  text-align: center;
-  background: #222630;
-  border-radius: 7px;
-  padding: 12px 0;
-}
-.complete { background: #166534; }
-.partial { background: #365314; }
-.today { outline: 2px solid #4ade80; }
-footer { text-align: center; padding: 20px; }
-@media(max-width: 480px) {
-  body { padding: 12px; }
-  .number { font-size: 23px; }
-}
+*{box-sizing:border-box}body{margin:auto;background:#091521;color:#f9f4e7;font:16px/1.5 system-ui;max-width:1180px;padding:0 4% 40px}nav,.row,.quest,.between{display:flex;align-items:center;gap:12px}nav,.between{justify-content:space-between}nav{padding:22px 0}strong,small{font:bold 12px monospace;letter-spacing:2px;color:#ffca68}nav b{font:900 23px Georgia}header{border-radius:20px;padding:42px;background:linear-gradient(90deg,#071423ee,transparent 65%),linear-gradient(transparent 66%,#103548 66%,#235574 72%,#0e3045 95%),radial-gradient(circle at 76% 56%,#ffdf8d 0 12%,transparent 12.2%),linear-gradient(#204569,#f07c53 64%,#17273a);min-height:310px;display:flex;flex-direction:column;justify-content:center;align-items:start}h1{font:italic 900 clamp(48px,6vw,84px)/.95 Georgia;margin:16px 0;text-shadow:0 3px 12px #081224}em{color:#ffc25b}h2{font:700 25px Georgia;margin:0 0 16px}p,footer{color:#aec2cf;font-size:14px}section{background:#112333;border:1px solid #263c4d;padding:24px;border-radius:17px;margin-bottom:18px}article{display:grid;grid-template-columns:1.6fr 1fr;gap:20px}article>*{min-width:0}.tabs{display:flex;gap:8px;padding:17px 0;overflow:auto}button,select,input,textarea{font:inherit;border:1px solid #365063;border-radius:9px;padding:10px;background:#0a1a29;color:inherit}button,select,label{cursor:pointer}button{font-weight:650;font-size:14px;padding:11px 17px;white-space:nowrap}button:hover,button.active,#add button{background:#ffc668;color:#201a12;border-color:transparent}.quest{padding:10px 0;border-top:1px solid #263d4d}.quest label,.row input{flex:1;min-width:0;overflow-wrap:anywhere}.quest:has(:checked) label{color:#73d9bc;text-decoration:line-through}.quiet{background:none;border:none;color:#96aaba;font-size:20px;padding:5px 10px}input[type=checkbox]{appearance:none;width:24px;height:24px;padding:0;border-radius:7px;cursor:pointer}input:checked{background:#70d5b9;color:#08221c;text-align:center}input:checked:after{content:'✓'}#add{margin-top:14px}progress{width:100%;height:9px;appearance:none;margin:0 0 16px}progress::-webkit-progress-bar{background:#304657;border-radius:9px}progress::-webkit-progress-value{background:#ffbf57;border-radius:9px}#score{color:#ffc668;font-weight:bold;margin-bottom:12px}.poster{text-align:center;color:#472918;background:radial-gradient(#ffeac2,#d2a669);outline:3px double #755233;outline-offset:-11px;font-family:Georgia}.poster b{font-size:clamp(30px,4vw,49px);letter-spacing:4px}.poster h2{margin:8px}.poster select{background:transparent;border-color:#936a40;padding:5px}.poster div{font-weight:bold;font-size:26px}#rank{font:bold 13px monospace;text-transform:uppercase;letter-spacing:3px}#arcs p,#rewards div{padding:12px;border-bottom:1px solid #294251;margin:0}.locked{color:#9eb0c0}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}.day{background:#233948;padding:10px 0;border-radius:7px}.done{background:#247961}.partial{background:#8a6128}.today{outline:2px solid #ffc668}textarea{width:100%;min-height:130px;margin-bottom:16px}footer{padding:12px}#notice{color:#ffc668}form,.row{flex-wrap:wrap}.row input{min-width:100px}a{color:inherit}
+@media(max-width:740px){article{display:block}header{padding:21px;min-height:268px;background-position:65% center;justify-content:end}section{padding:16px}nav b{font-size:18px}small,strong{letter-spacing:1px;font-size:11px}button{padding:10px}h2{font-size:21px}.quest{gap:5px}header strong{background:#091521bd;padding:5px}h1{font-size:43px}.tabs{gap:4px}}
 </style>
-</head>
-<body>
-<main>
-<h1>DISCIPLINE.</h1>
-<p class="muted">Become the person you promised yourself you would be.</p>
-<p id="date"></p>
+<nav><b>☠  GRAND LINE</b><small id="date"></small></nav>
+<header><strong>ONE PIECE　 /　 PROJECT 365</strong><h1>Road to<br><em>Freedom</em></h1><button id=choose>Choose crew artwork</button><input type=file id=art accept="image/png,image/jpeg,image/webp" hidden></header>
+<div class=tabs><button class=active>Today</button><button>Voyage</button><button>History</button><button>Journal</button></div>
+<main><article><div><section><div class=between><h2>Daily quests</h2><span id=score></span></div><progress max=100 id=progress></progress><div id=habits></div><form class=row id=add><input id=newHabit required maxlength=100 placeholder="Add a habit" aria-label="New habit"><button>+ Add quest</button></form></section></div>
+<aside><section class=poster><b>WANTED</b><div>CAPTAIN TROY</div><span id=rank></span><hr><div id=bounty></div> BERRIES <hr><span id=portrait></span> First mate <select aria-label="First mate" id=captain></select><span hidden id=hero></span></section>
+<section><strong id=arc></strong><h2 id=streak style="margin-top:14px"></h2><p id=weekly></p>10,000 berries per checkmark.</section></aside></article></main>
+<main hidden><article><section><h2>Island route</h2><p>Finish every quest on a day to earn a full day of progress. Days can be spread out.</p><div id=arcs></div></section><section><h2>Crew & Devil Fruits</h2><p>Choose an unlocked first mate on your wanted poster.</p><div id=rewards></div></section></article></main>
+<main hidden><section><div class=between><button id=prev>‹</button><h2 id=month></h2><button id=next>›</button></div><div class=calendar id=calendar></div><p>Green for complete days · Amber for partial days</p></section><section><h2>Freedom tracker</h2><strong id=freedom></strong><p id=best></p><button id=start>Start or restart counter</button></section></main>
+<main hidden><section><h2>Captain’s log</h2><p id=reflection></p><textarea id=journal aria-label="Today's reflection"></textarea><h2>My vision</h2><textarea id=vision aria-label="My vision"></textarea></section><section><h2>Private backups</h2><p>Backups include your journal. Keep them off GitHub.</p><button id=backup>Export backup</button> <button onclick="document.querySelector('#file').click()">Restore backup</button><input hidden id=file type=file accept=".json"></section></main>
+<footer><span id=saved></span> · Unofficial One Piece fan journal</footer><script>
 
-<div class="card stats">
-  <div class="stat">
-    <div class="number" id="score">0%</div>
-    <small>Today</small>
-  </div>
-  <div class="stat">
-    <div class="number" id="streak">0</div>
-    <small>Day streak</small>
-  </div>
-  <div class="stat">
-    <div class="number" id="total">0</div>
-    <small>Completed</small>
-  </div>
-</div>
-
-<div class="card">
-  <h2>Daily progress</h2>
-  <div class="bar"><div id="progress"></div></div>
-  <p class="muted" id="summary"></p>
-</div>
-
-<div class="card">
-  <h2>Daily non-negotiables</h2>
-  <div id="habits"></div>
-  <form class="row" id="addForm">
-    <input type="text" id="newHabit"
-      placeholder="Add a new habit..." required maxlength="100">
-    <button type="submit">+ Add</button>
-  </form>
-</div>
-
-<div class="card">
-  <div class="row" style="justify-content:space-between">
-    <button id="prev">‹</button>
-    <h2 id="month"></h2>
-    <button id="next">›</button>
-  </div>
-  <div class="calendar" id="calendar"></div>
-  <p class="muted">Green = all habits completed.</p>
-</div>
-
-<footer class="muted">
-  Discipline over motivation.
-</footer>
-</main>
-
-<script>
-const $ = id => document.getElementById(id);
-
-function dateKey(d = new Date()) {
-  return d.getFullYear() + "-" +
-    String(d.getMonth()+1).padStart(2,"0") + "-" +
-    String(d.getDate()).padStart(2,"0");
+const $=x=>document.getElementById(x), key=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let data;try{data=JSON.parse(localStorage.getItem("discipline-v1"))}catch(e){}
+if(!data||!Array.isArray(data.habits)||!data.days)data={habits:["Pray and read scripture","Exercise","Eat healthy","Avoid unwanted habits","Follow my trading rules","Journal and reflect","Get enough sleep"].map((name,i)=>({id:"habit-"+i,name})),days:{}};
+data.logs??={};data.hero??="Luffy";data.best??=0;
+const crew=[["Luffy","👒",0],["Zoro","⚔️",1],["Nami","🧭",3],["Usopp","🎯",5],["Sanji","🍳",7],["Chopper","🩺",10],["Robin","📚",14],["Franky","🔧",21],["Brook","🎻",30],["Jinbe","🌊",45]];
+const arcs=[["East Blue",0],["Alabasta",7],["Skypiea",14],["Water 7",30],["Thriller Bark",45],["Sabaody",60],["Fish-Man Island",90],["Dressrosa",120],["Whole Cake Island",180],["Wano",270],["Egghead",365]];
+const fruits=[["Gum-Gum Fruit",3],["Flame-Flame Fruit",14],["Flower-Flower Fruit",30],["Op-Op Fruit",90]];
+let month=new Date();month.setDate(1);
+function save(){try{localStorage.setItem("discipline-v1",JSON.stringify(data));$("saved").textContent="Saved on this device."}catch(e){$("saved").textContent="Storage unavailable — export a backup."}}
+function perfect(r){return r&&r.target>0&&r.done.length>=r.target}
+function record(){return data.days[key()]??=( {done:[],target:data.habits.length} )}
+function render(){
+$("date").textContent=new Date().toLocaleDateString("en-NZ",{weekday:"short",day:"numeric",month:"short"}).toUpperCase();
+$("reflection").textContent=["Where did you show patience today?","What helped you stay consistent?","What are you grateful for?","When did you follow your plan today?","Which small choice helped you most?","What can you make easier tomorrow?","How did you live out your faith today?"][new Date().getDay()];let r=record();r.target=data.habits.length;r.done=[...new Set(r.done)].filter(id=>data.habits.some(h=>h.id===id));let total=Object.values(data.days).reduce((s,d)=>s+d.done.length,0),days=Object.values(data.days).filter(perfect).length, pct=r.target?Math.round(100*r.done.length/r.target):0;
+$("score").textContent=pct+"% complete";$("progress").value=pct;$("bounty").textContent="฿ "+(total*10000).toLocaleString();$("rank").textContent=days>=365?"Pirate King":days>=90?"Emperor":days>=30?"Supernova":"Rookie";
+let d=new Date(),streak=0;if(!perfect(data.days[key(d)]))d.setDate(d.getDate()-1);while(perfect(data.days[key(d)])){streak++;d.setDate(d.getDate()-1)}$("streak").textContent=streak+" day streak • "+days+" perfect days";
+let w=0,t=0;for(let i=0;i<7;i++){let x=new Date();x.setDate(x.getDate()-i);let a=data.days[key(x)];w+=a?.done.length||0;t+=a?.target??data.habits.length}$("weekly").textContent="Last 7 days: "+(t?Math.round(w/t*100):0)+"%";
+$("arc").textContent="Current island: "+arcs.filter(a=>days>=a[1]).at(-1)[0];
+$("captain").replaceChildren();crew.forEach(([n,e,m])=>{let o=new Option(n+(days<m?" (locked)":""),n);o.disabled=days<m;$("captain").add(o)});if(!crew.some(c=>c[0]===data.hero&&days>=c[2]))data.hero="Luffy";$("captain").value=data.hero;$("hero").textContent=data.hero;$("portrait").textContent=crew.find(c=>c[0]===data.hero)[1];
+$("habits").replaceChildren();data.habits.forEach(h=>{let row=document.createElement("div");row.className="quest";let c=document.createElement("input");c.type="checkbox";c.id=h.id;c.checked=r.done.includes(h.id);c.onchange=()=>{if(c.checked)r.done.push(h.id);else r.done=r.done.filter(i=>i!==h.id);render()};let l=document.createElement("label");l.htmlFor=h.id;l.textContent=h.name;let b=document.createElement("button");b.className="quiet";b.textContent="×";b.onclick=()=>{if(confirm("Remove quest?")){data.habits=data.habits.filter(a=>a.id!==h.id);render()}};row.append(c,l,b);$("habits").append(row)});
+$("arcs").replaceChildren();arcs.forEach(([n,m])=>{let p=document.createElement("p");p.textContent=(days>=m?"✓ ":"🔒 ")+n+" — "+m+" perfect days";$("arcs").append(p)});
+$("rewards").replaceChildren();[...crew.map(([n,e,m])=>[e+" "+n,m]),...fruits.map(([n,m])=>["🍈 "+n,m])].forEach(([n,m])=>{let p=document.createElement("div");p.className=days<m?"locked":"";p.textContent=(days>=m?"✓ ":"🔒 ")+n+" · "+m+" days";$("rewards").append(p)});
+$("journal").value=data.logs[key()]||"";$("vision").value=data.vision||"";freedom();calendar();save()}
+function calendar(){$("month").textContent=month.toLocaleDateString(undefined,{month:"long",year:"numeric"});let g=$("calendar");g.replaceChildren();["M","T","W","T","F","S","S"].forEach(n=>{let e=document.createElement("small");e.textContent=n;g.append(e)});for(let i=0;i<(month.getDay()+6)%7;i++)g.append(document.createElement("div"));for(let i=1;i<=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();i++){let k=key(new Date(month.getFullYear(),month.getMonth(),i)),r=data.days[k],e=document.createElement("div");e.className="day"+(perfect(r)?" done":r?.done.length?" partial":"")+(k===key()?" today":"");e.textContent=i;g.append(e)}}
+function freedom(){let n=data.start?Math.max(0,Math.floor((Date.now()-data.start)/86400000)):0;$("freedom").textContent=data.start?n+" days":"Not started";$("best").textContent="Personal best: "+Math.max(n,data.best)+" days"}
+$("start").onclick=()=>{if(data.start&&!confirm("Restart counter? Your previous best will be kept."))return;data.best=Math.max(data.best,data.start?Math.floor((Date.now()-data.start)/86400000):0);data.start=Date.now();freedom();save()};
+$("captain").onchange=e=>{data.hero=e.target.value;render()};$("add").onsubmit=e=>{e.preventDefault();let n=$("newHabit").value.trim();if(n){data.habits.push({id:"habit-"+Date.now(),name:n});$("newHabit").value="";render()}};
+$("journal").oninput=e=>{data.logs[key()]=e.target.value;save()};$("vision").oninput=e=>{data.vision=e.target.value;save()};$("prev").onclick=()=>{month.setMonth(month.getMonth()-1);calendar()};$("next").onclick=()=>{month.setMonth(month.getMonth()+1);calendar()};
+$("backup").onclick=()=>{let u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="one-piece-progress.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+document.querySelectorAll(".tabs button").forEach((b,i)=>b.onclick=()=>{
+document.querySelectorAll("main").forEach((m,j)=>m.hidden=i!==j);
+document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b))});
+$("file").onchange=async e=>{
+try{let x=JSON.parse(await e.target.files[0].text());
+if(!Array.isArray(x.habits)||!x.habits.every(h=>typeof h.id==="string"&&typeof h.name==="string")||!x.days||Array.isArray(x.days)||typeof x.days!=="object"||!Object.values(x.days).every(r=>Array.isArray(r.done)&&Number.isInteger(r.target))||(x.logs&&typeof x.logs!=="object"))throw Error();
+if(confirm("Replace this browser’s progress with the backup?")){localStorage.setItem("discipline-v1",JSON.stringify(x));location.reload()}
+}catch{alert("Could not restore this file. Choose a valid tracker backup.")}e.target.value=""};
+function banner(){
+let art=localStorage.getItem("grandline-banner");
+if(art&&/^data:image\/(jpeg|png|webp);base64,/.test(art))document.querySelector("header").style.background='linear-gradient(90deg,#071423da,transparent 85%),url("'+art+'") center/cover'
 }
-
-const defaults = [
-  "Pray and read scripture",
-  "Exercise",
-  "Eat healthy",
-  "Avoid unwanted habits",
-  "Follow my trading rules",
-  "Journal and reflect",
-  "Get enough sleep"
-];
-
-let data;
-try {
-  data = JSON.parse(localStorage.getItem("discipline-v1"));
-} catch {}
-
-if (!data || !Array.isArray(data.habits) || !data.days) {
-  data = {
-    habits: defaults.map((name,i) => ({
-      id: "habit-"+i, name
-    })),
-    days: {}
-  };
-}
-
-let month = new Date();
-month.setDate(1);
-
-function save() {
-  localStorage.setItem("discipline-v1", JSON.stringify(data));
-}
-
-function todayRecord() {
-  const key = dateKey();
-  if (!data.days[key]) {
-    data.days[key] = { done: [], target: data.habits.length };
-  }
-  return data.days[key];
-}
-
-function perfect(record) {
-  return record && record.target > 0 &&
-    record.done.length >= record.target;
-}
-
-function render() {
-  const record = todayRecord();
-  record.target = data.habits.length;
-  record.done = record.done.filter(id =>
-    data.habits.some(h => h.id === id)
-  );
-
-  $("date").textContent = new Date().toLocaleDateString(
-    undefined, { weekday:"long", day:"numeric",
-      month:"long", year:"numeric" }
-  );
-
-  $("habits").replaceChildren();
-
-  data.habits.forEach(h => {
-    const row = document.createElement("div");
-    row.className = "habit";
-
-    const check = document.createElement("input");
-    check.type = "checkbox";
-    check.id = h.id;
-    check.checked = record.done.includes(h.id);
-    check.onchange = () => {
-      if (check.checked) record.done.push(h.id);
-      else record.done = record.done.filter(id => id !== h.id);
-      render();
-    };
-
-    const label = document.createElement("label");
-    label.htmlFor = h.id;
-    label.textContent = h.name;
-
-    const remove = document.createElement("button");
-    remove.className = "remove";
-    remove.textContent = "×";
-    remove.setAttribute("aria-label","Remove "+h.name);
-    remove.onclick = () => {
-      if (confirm("Remove this habit?")) {
-        data.habits = data.habits.filter(x => x.id !== h.id);
-        render();
-      }
-    };
-
-    row.append(check,label,remove);
-    $("habits").append(row);
-  });
-
-  const count = record.done.length;
-  const target = data.habits.length;
-  const percent = target ? Math.round(count/target*100) : 0;
-
-  $("score").textContent = percent+"%";
-  $("progress").style.width = percent+"%";
-  $("summary").textContent = count+" of "+target+" habits completed";
-
-  $("total").textContent = Object.values(data.days)
-    .reduce((sum,d) => sum+d.done.length,0);
-
-  let streak = 0;
-  const cursor = new Date();
-  if (!perfect(data.days[dateKey(cursor)])) {
-    cursor.setDate(cursor.getDate()-1);
-  }
-  while (perfect(data.days[dateKey(cursor)])) {
-    streak++;
-    cursor.setDate(cursor.getDate()-1);
-  }
-  $("streak").textContent = streak;
-
-  renderCalendar();
-  save();
-}
-
-function renderCalendar() {
-  $("month").textContent = month.toLocaleDateString(
-    undefined,{month:"long",year:"numeric"}
-  );
-
-  const grid = $("calendar");
-  grid.replaceChildren();
-
-  ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].forEach(name => {
-    const el = document.createElement("small");
-    el.textContent = name;
-    el.style.textAlign = "center";
-    grid.append(el);
-  });
-
-  const offset = (month.getDay()+6)%7;
-  for(let i=0;i<offset;i++) {
-    grid.append(document.createElement("div"));
-  }
-
-  const days = new Date(
-    month.getFullYear(),month.getMonth()+1,0
-  ).getDate();
-
-  for(let i=1;i<=days;i++) {
-    const d = new Date(month.getFullYear(),month.getMonth(),i);
-    const key = dateKey(d);
-    const record = data.days[key];
-    const cell = document.createElement("div");
-    cell.className = "day";
-    cell.textContent = i;
-
-    if(perfect(record)) cell.classList.add("complete");
-    else if(record?.done.length) cell.classList.add("partial");
-
-    if(key === dateKey()) cell.classList.add("today");
-
-    cell.title = record ?
-      record.done.length+" / "+record.target+" completed" :
-      "No activity";
-
-    grid.append(cell);
-  }
-}
-
-$("addForm").onsubmit = e => {
-  e.preventDefault();
-  const name = $("newHabit").value.trim();
-  if(!name) return;
-  data.habits.push({
-    id: "habit-"+Date.now()+"-"+Math.random().toString(36).slice(2),
-    name
-  });
-  $("newHabit").value = "";
-  render();
-};
-
-$("prev").onclick = () => {
-  month.setMonth(month.getMonth()-1);
-  renderCalendar();
-};
-
-$("next").onclick = () => {
-  month.setMonth(month.getMonth()+1);
-  renderCalendar();
-};
-
-render();
-
-let activeDate = dateKey();
-setInterval(() => {
-  if(dateKey() !== activeDate) {
-    activeDate = dateKey();
-    render();
-  }
-}, 15000);
-</script>
-</body>
-</html>
+try{banner()}catch{}
+$("choose").onclick=()=>$("art").click();
+$("art").onchange=e=>{let f=e.target.files[0];if(!f)return;
+let img=new Image();img.onload=()=>{let c=document.createElement("canvas");c.width=Math.min(1440,img.width);c.height=Math.min(1600,Math.round(img.height*c.width/img.width));c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);try{localStorage.setItem("grandline-banner",c.toDataURL("image/jpeg",.83));banner()}catch{alert("Storage full. Try a smaller image.")}};img.src=URL.createObjectURL(f)};
+render();let active=key();setInterval(()=>{if(active!==key()){active=key();render()}else freedom()},15000);
+</script></body></html>
